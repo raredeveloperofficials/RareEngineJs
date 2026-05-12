@@ -5,11 +5,14 @@ export class Scene{
   sceneActive = false
   #objects = null;
   #frames = 0;
+  #delta = 0;
   zoom = 1;
+  #previous = 0;
   constructor(){
       this.#element = document.createElement("canvas");
       this.#objects = [];
       this.cameraposition = new Vector2();
+      
   }
   initToBody(){
     Engine.clearBody();
@@ -21,6 +24,9 @@ export class Scene{
   
   update(){
     this.frames += 1;
+    this.#delta = (performance.now()-this.#previous)/1000;
+    this.#previous= performance.now();
+    
     const ctx = this.#element.getContext("2d");
     ctx.fillStyle = this.bgColor;
     ctx.fillRect(0, 0, this.#element.width, this.#element.height);
@@ -35,6 +41,7 @@ export class Scene{
     this.#updateObjs(ctx,this.#objects);
     
     ctx.restore();
+    
     if(this.sceneActive){
       requestAnimationFrame(()=>this.update());
     }
@@ -55,7 +62,7 @@ export class Scene{
               comp.start();
               comp.started = true;
             }
-            comp.update(this.frames);
+            comp.update(this.frames,this.#delta);
           }
           if(comp instanceof Renderer){
             ctx.scale(1,-1);
@@ -66,6 +73,7 @@ export class Scene{
         this.#updateObjs(ctx,object.children());
         ctx .restore();
       }
+    
   }
   startScene(){
     this.#startObjects(this.#objects);

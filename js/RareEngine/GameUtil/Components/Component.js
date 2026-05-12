@@ -7,7 +7,7 @@ export class Component{
   start(){
     
   }
-  update(frames){
+  update(frames,delta){
     
   }
 }

@@ -18,6 +18,7 @@ export class Engine{
     s.startScene();
     s.element().width = window.innerWidth;
     s.element().height = window.innerHeight;
+    console.log(document.head)
     return s;
   }
 }
