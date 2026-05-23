@@ -10,4 +10,7 @@ export class Component{
   update(frames,delta){
     
   }
+  input(touch,event){
+    
+  }
 }

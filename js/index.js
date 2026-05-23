@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const obj = new GameObject();
   obj.scale.set(400,400);
   obj.position.set(0,0);
+  
   const img = new ImageRenderer();
   const pl = new Player();
   img.setImageSrc("logo.png");
@@ -13,7 +14,10 @@ document.addEventListener("DOMContentLoaded",()=>{
 });
 class Player extends Component{
   update(frames,delta){
-    this.myObject.myScene.cameraposition.x += delta*100;
-    this.myObject.myScene.cameraposition.y += delta*100;
+    this.myObject.myScene.zoom /= 1.001;
+  }
+  input(touch,event){
+    console.log(touch);
+    this.myObject.position.set(touch.x,touch.y);
   }
 }

@@ -1,6 +1,7 @@
 import {Engine,GameObject,Component,Renderer,Vector2} from "./Imports.js";
 export class Scene{
   bgColor = "black";
+  touches = []
   #element = null;
   sceneActive = false
   #objects = null;
@@ -12,7 +13,34 @@ export class Scene{
       this.#element = document.createElement("canvas");
       this.#objects = [];
       this.cameraposition = new Vector2();
-      
+      document.addEventListener("touchstart",e=>this.#input(e));
+      document.addEventListener("touchmove",e=>this.#input(e));
+      document.addEventListener("touchend",e=>this.#input(e));
+  }
+  #input(event){
+    this.touches.length = 0;
+    for(let i = 0; i < event.changedTouches.length; i++){
+      let t = event.changedTouches[i];
+      let x = (t.clientX - this.#element.width / 2) / this.zoom + this.cameraposition.x;
+      let y = -((t.clientY - this.#element.height / 2) / this.zoom) + this.cameraposition.y;
+      let p = new Vector2(x,y);
+      let touch ={
+            type: event.type,
+            id: t.identifier,
+            x: x,
+            y: y
+        };
+      for(const object of this.#objects){
+        if(object instanceof GameObject&&object.pointInside(p)){
+          for(const comp of object.components()){
+            if(comp instanceof Component){
+              comp.input(touch,event);
+            }
+          }
+        }
+      }
+      this.touches.push(touch);
+    }
   }
   initToBody(){
     Engine.clearBody();
@@ -35,8 +63,10 @@ export class Scene{
       this.#element.width / 2,
       this.#element.height / 2
     );
+  
+    ctx.translate(-this.cameraposition.x,this.cameraposition.y);
     ctx.scale(this.zoom, -this.zoom);
-    ctx.translate(-this.cameraposition.x,-this.cameraposition.y);
+    
     
     this.#updateObjs(ctx,this.#objects);
     

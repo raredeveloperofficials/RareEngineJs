@@ -21,6 +21,31 @@ export class GameObject{
   children(){
     return this.#children;
   }
+  setGlobalPosition(pos){
+  if(pos instanceof Vector2){
+
+    if(this.#parent != null){
+      this.position.set(
+        pos.x - this.#parent.globalposition.x,
+        pos.y - this.#parent.globalposition.y
+      );
+    }else{
+      this.position.set(pos.x,pos.y);
+    }
+
+  }
+}
+  pointInside(point) {
+    let pos = this.globalposition;
+    let scale = this.scale;
+
+    return (
+        point.x >= pos.x - scale.x / 2 &&
+        point.x <= pos.x + scale.x / 2 &&
+        point.y >= pos.y - scale.y / 2 &&
+        point.y <= pos.y + scale.y / 2
+    );
+}
   addChild(child){
     if(child  instanceof GameObject){
       child.myScene = this.myScene;
@@ -32,7 +57,7 @@ export class GameObject{
   }
   computeGlobalPosition(){
     if(this.#parent === null){
-      this.globalposition = this.position;
+      this.globalposition.set(this.position.x,this.position.y);
     }else{
       const gpp = this.#parent.computeGlobalPosition();
       this.globalposition = new Vector2(gpp.x+this.position.x,gpp.y+this.position.y);
